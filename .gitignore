@@ -1,0 +1,16 @@
+# Ignore virtual environments
+venv/
+.venv/
+
+# Ignore model checkpoints and logs
+models/
+runs/
+*.pth
+*.pt
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+
+# Ignore environment files
+.env
