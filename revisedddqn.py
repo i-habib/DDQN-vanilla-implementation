@@ -12,9 +12,10 @@ from torch.utils.tensorboard import SummaryWriter
 import torch.serialization
 
 #double q impl
-env = gym.make("CartPole-v1")
+env = gym.make("CartPole-v1", render_mode="human")
 n_actions = env.action_space.n
 obs, info = env.reset()
+env.render()
 obs=torch.tensor(obs, dtype=torch.float32)
 writer = SummaryWriter("runs/cartpole_ddqn")
 
