@@ -10,6 +10,7 @@ import random
 import gymnasium as gym
 from torch.utils.tensorboard import SummaryWriter
 import torch.serialization
+#this one is super buggy
 
 #double q impl
 env = gym.make("CartPole-v1")
