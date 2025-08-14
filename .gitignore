@@ -2,8 +2,7 @@
 venv/
 .venv/
 
-# Ignore model checkpoints and logs
-models/
+# Ignore logs
 runs/
 *.pth
 *.pt

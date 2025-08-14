@@ -12,10 +12,9 @@ from torch.utils.tensorboard import SummaryWriter
 import torch.serialization
 
 #double q impl
-env = gym.make("CartPole-v1", render_mode="human")
+env = gym.make("CartPole-v1")
 n_actions = env.action_space.n
 obs, info = env.reset()
-env.render()
 obs=torch.tensor(obs, dtype=torch.float32)
 writer = SummaryWriter("runs/cartpole_ddqn")
 
@@ -132,6 +131,7 @@ print(f"Training on {device}. Press ctrl+c to stop training.")
 try:
     obs, info = env.reset()
     total_reward = 0
+    loss = 0
     while cnt<TIMESTEPS:
         obs= torch.tensor(obs, dtype=torch.float32, device=device)
         action = select_action(obs, EPSILON, online)
@@ -143,7 +143,7 @@ try:
         #reward should be r_imed + max(target(next_state))*discount
         
         r_after = torch.max(target(next_obs)) #figure out next_state
-        loss = LOSS_FN(r_pred, reward + r_after * DISCOUNT)
+        loss += LOSS_FN(r_pred, reward + r_after * DISCOUNT)
         EPSILON=max(MIN_EPSILON, EPSILON * EPSILON_DECAY)
         total_reward += reward
         obs=next_obs
@@ -157,9 +157,11 @@ try:
              optimizer.zero_grad()
              loss.backward()
              optimizer.step()
+             
              local_r = reward_history[-100:]
              writer.add_scalar("Reward/MovingAverage", np.mean(local_r), cnt)
-             print(f"Step {cnt}, Loss: {loss.item()}, Epsilon: {EPSILON:.4f}, Mean Reward: {sum(local_r)/len(local_r)}")
+             print(f"Step {cnt}, Loss: {loss}, Epsilon: {EPSILON:.4f}, Mean Reward: {sum(local_r)/len(local_r)}")
+             loss = 0
         if cnt % COPY_DELAY == 0:
             target.load_state_dict(online.state_dict())
             target.eval()
